@@ -1,0 +1,24 @@
+{
+  "name": "subscription-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "TZ=Pacific/Kiritimati vitest run",
+    "test:watch": "TZ=Pacific/Kiritimati vitest",
+    "test:tz": "for tz in UTC Asia/Karachi Pacific/Kiritimati Pacific/Niue America/Santiago; do echo \"--- TZ=$tz\"; TZ=$tz vitest run --silent || exit 1; done; echo 'All timezones green.'"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "vite": "^7.1.9",
+    "vite-plugin-pwa": "^1.0.3",
+    "vitest": "^3.2.4"
+  }
+}
