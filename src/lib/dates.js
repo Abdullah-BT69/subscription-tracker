@@ -84,6 +84,22 @@ export function daysBetweenCivil(a, b) {
 }
 
 /**
+ * Day of week with Monday = 0, for laying out a calendar grid.
+ *
+ * Derived from the day count rather than `new Date(iso).getDay()` (a UTC parse that
+ * would shift the whole grid by a column in some timezones) and rather than a second
+ * algorithm like Zeller's, which could disagree with the arithmetic above. The epoch,
+ * 1970-01-01, was a Thursday — index 3 in a Monday-first week.
+ *
+ * @param {ISODate} iso
+ * @returns {number} 0 = Monday … 6 = Sunday
+ */
+export function mondayIndex(iso) {
+  const days = daysFromCivil(parseISO(iso));
+  return (((days + 3) % 7) + 7) % 7;
+}
+
+/**
  * Shift by whole months, clamping the day to the target month's length.
  *
  * The day is always taken from the ORIGINAL anchor, never from a previously

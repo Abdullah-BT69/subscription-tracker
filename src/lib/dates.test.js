@@ -10,6 +10,7 @@ import {
   compareISO,
   addDaysISO,
   daysBetweenISO,
+  mondayIndex,
   todayISO,
 } from './dates.js';
 
@@ -159,6 +160,40 @@ describe('clampedMonthShift', () => {
 
   it('is the identity for 0 months', () => {
     expect(clampedMonthShift({ y: 2026, m: 7, d: 17 }, 0)).toEqual({ y: 2026, m: 7, d: 17 });
+  });
+});
+
+describe('mondayIndex', () => {
+  it('maps known weekdays with Monday as 0', () => {
+    expect(mondayIndex('2026-07-13')).toBe(0); // Monday
+    expect(mondayIndex('2026-07-17')).toBe(4); // Friday
+    expect(mondayIndex('2026-07-19')).toBe(6); // Sunday
+    expect(mondayIndex('1970-01-01')).toBe(3); // the epoch was a Thursday
+  });
+
+  it('advances by one per day and wraps after Sunday', () => {
+    const week = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19'];
+    expect(week.map(mondayIndex)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(mondayIndex('2026-07-20')).toBe(0); // wraps back to Monday
+  });
+
+  it('stays correct across a leap day and far from the epoch', () => {
+    expect(mondayIndex('2024-02-28')).toBe(2); // Wednesday
+    expect(mondayIndex('2024-02-29')).toBe(3); // Thursday
+    expect(mondayIndex('2024-03-01')).toBe(4); // Friday
+    expect(mondayIndex('1900-01-01')).toBe(0); // Monday
+    expect(mondayIndex('2100-01-01')).toBe(4); // Friday
+  });
+
+  it('agrees with the platform Date for a full year, using local construction', () => {
+    // new Date(y, m, d) is local, so getDay() is safe here; the point is that
+    // mondayIndex reaches the same answer without ever touching Date.
+    for (let i = 0; i < 365; i++) {
+      const probe = new Date(2026, 0, 1 + i);
+      const iso = formatISO({ y: probe.getFullYear(), m: probe.getMonth() + 1, d: probe.getDate() });
+      const expected = (probe.getDay() + 6) % 7; // Sunday=0 -> Monday=0
+      expect(mondayIndex(iso)).toBe(expected);
+    }
   });
 });
 
