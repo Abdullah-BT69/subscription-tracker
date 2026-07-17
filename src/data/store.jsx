@@ -76,9 +76,12 @@ export function StoreProvider({ children }) {
           setSyncState('fresh');
           setToday(todayISO()); // a long-lived standalone PWA can outlive midnight
         } catch (err) {
-          if (err.code === 'NETWORK') {
-            // Keep showing cached data; it's stale, not wrong.
-            setSyncState(fetchedAt ? 'offline' : 'error');
+          // "offline" (soft: showing cached data) vs "error" (hard: nothing to show)
+          // is decided by whether a cache exists, read directly rather than from the
+          // fetchedAt state, which a mount-time refresh can capture before the
+          // hydration effect has committed it.
+          if (err.code === 'NETWORK' && loadSnapshot()) {
+            setSyncState('offline'); // cached data is stale, not wrong
           } else {
             setSyncState('error');
           }
