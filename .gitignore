@@ -7,3 +7,7 @@ dev-dist
 .env
 .env.*
 !.env.example
+
+# clasp — Apps Script project link, environment-specific (contains scriptId)
+.clasp.json
+apps-script/.clasp.json
